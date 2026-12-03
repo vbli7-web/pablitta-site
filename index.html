@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pablitta Ateliê</title>
+<meta name="version" content="0.2">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Pablitta — arte feita à mão: peças em cerâmica fria e quadros de animais sob encomenda.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
@@ -329,7 +330,6 @@ footer .wrap {
         <ul class="channels">
           <li><span>WhatsApp</span><b id="c-whats">a definir</b></li>
           <li><span>Instagram</span><b id="c-insta">a definir</b></li>
-          <li><span>E-mail</span><b id="c-email">a definir</b></li>
         </ul>
       </div>
       <form id="pedido" novalidate>
@@ -374,9 +374,9 @@ footer .wrap {
 <script>
 /* ============ CONFIGURAÇÃO — edite aqui ============ */
 var CONTATO = {
-  whatsapp: "",   // só números com DDI e DDD, ex.: "5511999998888"
-  instagram: "",  // usuário sem @, ex.: "pablitta"
-  email: ""       // ex.: "contato@pablitta.com.br"
+  whatsapp: "5547991665382",          // só números com DDI e DDD
+  whatsappTexto: "(47) 99166-5382",   // como o número aparece na página
+  instagram: "pablitta.art"           // usuário sem @
 };
 /* Cada peça tem UM nome e várias fotos (pasta "fotos"). A primeira foto é a capa.
    Para acrescentar uma foto a uma peça, inclua o arquivo na lista "fotos" dela.
@@ -479,9 +479,8 @@ function canal(id, valor, href, rotulo) {
   a.href = href; a.textContent = rotulo; a.target = "_blank"; a.rel = "noopener";
   el.replaceWith(a); a.id = id;
 }
-canal("c-whats", CONTATO.whatsapp, linkWhats("Olá, Pablitta! Vi o seu site e quero encomendar uma peça."), "Chamar no WhatsApp");
+canal("c-whats", CONTATO.whatsapp, linkWhats("Olá, Pablitta! Vi o seu site e quero encomendar uma peça."), CONTATO.whatsappTexto || "Chamar no WhatsApp");
 canal("c-insta", CONTATO.instagram, "https://www.instagram.com/" + CONTATO.instagram + "/", "@" + CONTATO.instagram);
-if (CONTATO.email) { document.getElementById("c-email").textContent = CONTATO.email; }
 if (CONTATO.whatsapp) {
   document.querySelectorAll("[data-whats]").forEach(function (a) {
     a.href = linkWhats("Olá, Pablitta! Vi o seu site e quero encomendar uma peça."); a.target = "_blank"; a.rel = "noopener";
