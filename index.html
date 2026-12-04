@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pablitta Ateliê</title>
-<meta name="version" content="0.7">
+<meta name="version" content="0.8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Pablitta — arte feita à mão: peças em cerâmica fria e quadros de animais sob encomenda.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
@@ -110,7 +110,7 @@ a { color: inherit; }
 .anel { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .giro { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; animation: girar 260s linear infinite; }
 .curva.parada .giro { animation-play-state: paused; }
-@keyframes girar { to { transform: rotateY(-360deg); } }
+@keyframes girar { to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
 .giro img { position: absolute; display: block; object-fit: cover; border-radius: 10px; max-width: none; backface-visibility: hidden; }
 .curva-pausa { display: flex; justify-content: center; padding-block: 4px clamp(28px, 5vw, 48px); }
@@ -386,11 +386,14 @@ var CONTATO = {
   whatsappTexto: "(47) 99166-5382",   // como o número aparece na página
   instagram: "pablitta.art"           // usuário sem @
 };
-/* Fotos da faixa curva que gira no topo da página. A lista se repete até dar a volta inteira. */
+/* Fotos da faixa curva que gira no topo da página, na ordem em que passam.
+   Padrão: dois quadros por animal — primeiro o prato em destaque, depois o prato em pé na estante. A lista se repete até dar a volta. */
 var CARROSSEL = [
-  "fotos/dachshund-gravata-1.jpg", "fotos/buldogue-boina-2.jpg", "fotos/buldogue-colar-1.jpg", "fotos/dachshund-chapeu-1.jpg",
-  "fotos/dachshund-gravata-3.jpg", "fotos/buldogue-colar-modelo-1.jpg", "fotos/buldogue-boina-1.jpg", "fotos/dachshund-chapeu-modelo.jpg",
-  "fotos/buldogue-colar-2.jpg", "fotos/dachshund-gravata-2.jpg", "fotos/buldogue-boina-3.jpg", "fotos/buldogue-colar-3.jpg"
+  "fotos/carrossel-plinio-1.jpg",   "fotos/carrossel-plinio-2.jpg",
+  "fotos/carrossel-ludovico-1.jpg", "fotos/carrossel-ludovico-2.jpg",
+  "fotos/carrossel-olivia-1.jpg",   "fotos/carrossel-olivia-2.jpg",
+  "fotos/carrossel-pablitto-1.jpg", "fotos/carrossel-pablitto-2.jpg",
+  "fotos/carrossel-gato-1.jpg",     "fotos/carrossel-gato-2.jpg"
 ];
 /* Tempo de uma volta completa da faixa, em segundos. Número maior = fotos passando mais devagar. */
 var CARROSSEL_VOLTA_SEGUNDOS = 260;
@@ -478,7 +481,8 @@ zoom.addEventListener("click", function (e) { if (e.target === zoom) zoom.close(
 
 (function () {
   var curva = document.getElementById("curva"), anel = document.getElementById("anel"), giro = document.getElementById("giro");
-  var pausa = document.getElementById("curva-pausa"), N = 24, GAP = 14, parado = false;
+  var pausa = document.getElementById("curva-pausa"), GAP = 14, parado = false;
+  var N = CARROSSEL.length * Math.max(1, Math.round(20 / CARROSSEL.length));   // voltas inteiras da lista, para não quebrar a sequência
   giro.style.animationDuration = CARROSSEL_VOLTA_SEGUNDOS + "s";
   var html = "";
   for (var i = 0; i < N; i++) html += '<img src="' + encodeURI(CARROSSEL[i % CARROSSEL.length]) + '" alt="">';
@@ -486,7 +490,7 @@ zoom.addEventListener("click", function (e) { if (e.target === zoom) zoom.close(
   var fotos = giro.querySelectorAll("img");
   function montar() {
     var W = curva.clientWidth;
-    var w = Math.max(140, Math.min(250, W / 5.4)), h = w * 1.25;   // tamanho de cada foto
+    var w = Math.max(140, Math.min(250, W / 5.4)), h = w;   // tamanho de cada foto
     var R = N * (w + GAP) / (2 * Math.PI);                          // raio do anel
     var P = R * 0.9, recuo = R * 0.22;                              // câmera um pouco atrás do centro
     curva.style.perspective = P + "px";
@@ -495,7 +499,7 @@ zoom.addEventListener("click", function (e) { if (e.target === zoom) zoom.close(
     fotos.forEach(function (f, k) {
       f.style.width = w + "px"; f.style.height = h + "px";
       f.style.left = (-w / 2) + "px"; f.style.top = (-h / 2) + "px";
-      f.style.transform = "rotateY(" + (k * 360 / N) + "deg) translateZ(" + (-R) + "px)";
+      f.style.transform = "rotateY(" + (-k * 360 / N) + "deg) translateZ(" + (-R) + "px)";
     });
   }
   montar();
