@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pablitta Ateliê</title>
-<meta name="version" content="0.12">
+<meta name="version" content="0.13">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Pablitta — arte feita à mão: peças em cerâmica fria e quadros de animais sob encomenda.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
@@ -112,7 +112,7 @@ a { color: inherit; }
 .curva.parada .giro { animation-play-state: paused; }
 @keyframes girar { to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
-.giro img { position: absolute; display: block; object-fit: cover; border-radius: 10px; max-width: none; backface-visibility: hidden; }
+.giro img { cursor: zoom-in; position: absolute; display: block; object-fit: cover; border-radius: 10px; max-width: none; backface-visibility: hidden; }
 .curva-pausa { display: flex; justify-content: center; padding-block: 4px clamp(28px, 5vw, 48px); }
 .curva-pausa .seta { position: static; transform: none; width: 40px; height: 40px; font-size: 0.9rem; }
 
@@ -458,9 +458,10 @@ function atualizar(t) {
   car.querySelector(".conta").textContent = (i + 1) + "/" + total;
 }
 
-var zoom = document.getElementById("zoom"), zn = 0, zi = 0;
+var zoom = document.getElementById("zoom"), zn = 0, zi = 0, zp = null;   // zp: lista avulsa (faixa do topo); senão usa PECAS[zn]
 function mostrarZoom() {
-  var p = PECAS[zn], total = p.fotos.length;
+  var p = zp || PECAS[zn], total = p.fotos.length;
+  if (p.titulos) p = { titulo: p.titulos[zi], fotos: p.fotos };
   document.getElementById("zoom-img").src = encodeURI(p.fotos[zi]);
   document.getElementById("zoom-img").alt = p.titulo + " — foto " + (zi + 1) + " de " + total;
   document.getElementById("zoom-leg").textContent = p.titulo + (total > 1 ? " · " + (zi + 1) + "/" + total : "");
@@ -469,13 +470,13 @@ function mostrarZoom() {
   document.getElementById("zoom-prox").disabled = zi >= total - 1;
 }
 function passoZoom(d) {
-  var total = PECAS[zn].fotos.length; zi = Math.max(0, Math.min(total - 1, zi + d)); mostrarZoom();
+  var total = (zp || PECAS[zn]).fotos.length; zi = Math.max(0, Math.min(total - 1, zi + d)); mostrarZoom();
 }
 document.getElementById("grade").addEventListener("click", function (e) {
   var s = e.target.closest(".seta");
   if (s) { mover(s.parentNode.querySelector(".trilho"), s.classList.contains("prox") ? 1 : -1); return; }
   var b = e.target.closest(".art"); if (!b) return;
-  zn = Number(b.dataset.n); zi = Number(b.dataset.i); mostrarZoom(); zoom.showModal();
+  zp = null; zn = Number(b.dataset.n); zi = Number(b.dataset.i); mostrarZoom(); zoom.showModal();
 });
 document.getElementById("zoom-ant").addEventListener("click", function () { passoZoom(-1); });
 document.getElementById("zoom-prox").addEventListener("click", function () { passoZoom(1); });
@@ -491,8 +492,18 @@ zoom.addEventListener("click", function (e) { if (e.target === zoom) zoom.close(
   var N = CARROSSEL.length * Math.max(1, Math.round(20 / CARROSSEL.length));   // voltas inteiras da lista, para não quebrar a sequência
   giro.style.animationDuration = CARROSSEL_VOLTA_SEGUNDOS + "s";
   var html = "";
-  for (var i = 0; i < N; i++) html += '<img src="' + encodeURI(CARROSSEL[i % CARROSSEL.length]) + '" alt="">';
+  for (var i = 0; i < N; i++) html += '<img src="' + encodeURI(CARROSSEL[i % CARROSSEL.length]) + '" alt="" data-i="' + (i % CARROSSEL.length) + '">';
   giro.innerHTML = html;
+  /* Clicar numa foto da faixa abre ela ampliada; o nome vem da peça da galeria do mesmo animal. */
+  var nomes = CARROSSEL.map(function (f) {
+    var m = /carrossel-([a-z]+)-/.exec(f), t = "";
+    if (m) PECAS.forEach(function (p) { if (p.fotos[0].indexOf("galeria-" + m[1] + "-") > -1) t = p.titulo; });
+    return t;
+  });
+  giro.addEventListener("click", function (e) {
+    if (e.target.tagName !== "IMG") return;
+    zp = { titulos: nomes, fotos: CARROSSEL }; zi = Number(e.target.dataset.i); mostrarZoom(); zoom.showModal();
+  });
   var fotos = giro.querySelectorAll("img");
   function montar() {
     var W = curva.clientWidth;
