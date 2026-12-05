@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pablitta Ateliê</title>
-<meta name="version" content="0.8">
+<meta name="version" content="0.9">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Pablitta — arte feita à mão: peças em cerâmica fria e quadros de animais sob encomenda.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
@@ -402,16 +402,22 @@ var CARROSSEL_VOLTA_SEGUNDOS = 260;
    tipo: "ceramica" ou "quadros" (os botões de filtro só aparecem quando há peças dos dois tipos). */
 var PECAS = [
   { titulo: "A elegância de Plínio", tipo: "ceramica", desc: "Dachshund de gravata",
-    fotos: ["fotos/galeria-plinio-1.jpg", "fotos/galeria-plinio-2.jpg", "fotos/galeria-plinio-3.jpg", "fotos/galeria-plinio-4.jpg"] },
+    fotos: ["fotos/galeria-plinio-1.jpg", "fotos/galeria-plinio-2.jpg", "fotos/galeria-plinio-3.jpg", "fotos/galeria-plinio-4.jpg", "fotos/galeria-plinio-5.jpg"] },
   { titulo: "Ludovico José, o francês mais ilustre", tipo: "ceramica", desc: "Buldogue francês de boina",
-    fotos: ["fotos/galeria-ludovico-1.jpg", "fotos/galeria-ludovico-2.jpg", "fotos/galeria-ludovico-3.jpg"] },
+    fotos: ["fotos/galeria-ludovico-1.jpg", "fotos/galeria-ludovico-2.jpg", "fotos/galeria-ludovico-3.jpg", "fotos/galeria-ludovico-4.jpg", "fotos/galeria-ludovico-5.jpg"] },
   { titulo: "Madame Olívia", tipo: "ceramica", desc: "Buldogue francês de colar",
-    fotos: ["fotos/galeria-olivia-1.jpg", "fotos/galeria-olivia-2.jpg"] },
+    fotos: ["fotos/galeria-olivia-1.jpg", "fotos/galeria-olivia-2.jpg", "fotos/galeria-olivia-3.jpg"] },
   { titulo: "Pablitto, o muso do verão", tipo: "ceramica", desc: "Dachshund de chapéu de palha",
-    fotos: ["fotos/galeria-pablitto-1.jpg", "fotos/galeria-pablitto-2.jpg", "fotos/galeria-pablitto-3.jpg", "fotos/galeria-pablitto-4.jpg"] },
+    fotos: ["fotos/galeria-pablitto-1.jpg", "fotos/galeria-pablitto-2.jpg", "fotos/galeria-pablitto-3.jpg", "fotos/galeria-pablitto-4.jpg", "fotos/galeria-pablitto-5.jpg", "fotos/galeria-pablitto-6.jpg", "fotos/galeria-pablitto-7.jpg"] },
   { titulo: "Gato persa de coroa", tipo: "ceramica", desc: "",
-    fotos: ["fotos/galeria-gato-1.jpg", "fotos/galeria-gato-2.jpg", "fotos/galeria-gato-3.jpg", "fotos/galeria-gato-4.jpg"] }
+    fotos: ["fotos/galeria-gato-1.jpg", "fotos/galeria-gato-2.jpg", "fotos/galeria-gato-3.jpg", "fotos/galeria-gato-4.jpg", "fotos/galeria-gato-5.jpg", "fotos/galeria-gato-6.jpg", "fotos/galeria-gato-7.jpg"] }
 ];
+/* Enquadramento da miniatura quadrada (a foto ampliada aparece inteira). Só para fotos que não ficam bem centralizadas. */
+var FOCO = {
+  "fotos/galeria-olivia-3.jpg": "50% 15%", "fotos/galeria-plinio-5.jpg": "50% 65%",
+  "fotos/galeria-pablitto-5.jpg": "60% 50%", "fotos/galeria-gato-5.jpg": "50% 40%",
+  "fotos/galeria-gato-6.jpg": "50% 15%", "fotos/galeria-gato-7.jpg": "50% 35%"
+};
 /* =================================================== */
 
 function texto(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
@@ -423,7 +429,7 @@ function desenhar(filtro) {
     var total = p.fotos.length;
     var slides = p.fotos.map(function (f, i) {
       return '<button class="art" type="button" data-n="' + n + '" data-i="' + i + '" aria-label="Ampliar foto ' + (i + 1) + ' de ' + total + ': ' + texto(p.titulo) + '">' +
-             '<img src="' + encodeURI(f) + '" alt="' + texto(p.titulo) + ' — foto ' + (i + 1) + ' de ' + total + '"' + (i ? ' loading="lazy"' : '') + '></button>';
+             '<img src="' + encodeURI(f) + '" alt="' + texto(p.titulo) + ' — foto ' + (i + 1) + ' de ' + total + '"' + (FOCO[f] ? ' style="object-position:' + FOCO[f] + '"' : '') + (i ? ' loading="lazy"' : '') + '></button>';
     }).join("");
     var nav = total > 1
       ? '<button class="seta ant" type="button" aria-label="Foto anterior" disabled>‹</button>' +
